@@ -83,6 +83,7 @@ you perform it. The metrics are only as accurate as those logged actions.
 tiktok-mutuals/
 ├── app.py                          # Streamlit entry point and tab layout
 ├── follow_session.py               # Optional terminal companion for Daily queue
+├── demo_auto_follow.py             # Offline scoring/auto-follow simulator
 ├── requirements.txt                # Runtime dependency
 ├── requirements-dev.txt            # Runtime + pytest
 ├── pytest.ini
@@ -274,6 +275,44 @@ python follow_session.py --db /path/to/mutuals.db
 You can run it while the Streamlit app is open; both use SQLite's WAL mode and
 short write transactions. Refresh the browser tab to see actions logged in
 Terminal.
+
+### Offline auto-follow demo
+
+`demo_auto_follow.py` demonstrates automatic profile scoring and automatic
+following without touching TikTok:
+
+```bash
+python demo_auto_follow.py
+```
+
+It creates `data/auto_follow_demo.db`, inserts six fictional profiles, reviews
+their mock bios and stats, and auto-follows only the profiles above the fit
+threshold:
+
+```text
+@demo.clip.circle · 18.4K followers · 15.2K following
+Review: 100/100 · STRONG FIT
+→ AUTO-FOLLOWED in the demo database (simulated)
+```
+
+The score uses transparent local heuristics: niche keywords, follower range,
+following/follower ratio, recent post activity, F4F/mutual language, average
+views, and penalties for brand/private accounts. The demo advances simulated
+time by 31 seconds per follow, so it exercises the real 30-second cooldown and
+caps immediately instead of waiting.
+
+Useful options:
+
+```bash
+python demo_auto_follow.py --threshold 70
+python demo_auto_follow.py --limit 2
+python demo_auto_follow.py --target-niche "gaming clips"
+python demo_auto_follow.py --keep
+```
+
+This is a sandbox, not a TikTok bot. It makes no network requests, opens no
+browser, and explicitly refuses to run against the live `data/mutuals.db`. The
+real app continues to require a manual follow.
 
 ---
 
