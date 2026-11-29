@@ -1,0 +1,3 @@
+# Keep the directory in version control but never the local database.
+data/*
+!data/.gitkeep

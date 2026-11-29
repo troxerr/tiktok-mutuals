@@ -1,0 +1,28 @@
+# Local data — never commit the database or exported accounts.
+data/*
+!data/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Local tool state and private data
+.agents/
+.claude/
+.streamlit/secrets.toml
+livestream_targets.csv
