@@ -1,14 +1,14 @@
 [server]
-headless = false
-runOnSave = true
-fileWatcherType = "auto"
+# Community Cloud has no desktop session. Keeping the server headless avoids
+# startup paths that try to launch a local browser.
+headless = true
 
 [browser]
 gatherUsageStats = false
 
 [client]
 showErrorDetails = true
-toolbarMode = "developer"
+toolbarMode = "viewer"
 
 [theme]
 base = "light"
