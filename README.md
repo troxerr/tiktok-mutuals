@@ -82,6 +82,7 @@ you perform it. The metrics are only as accurate as those logged actions.
 ```text
 tiktok-mutuals/
 ├── app.py                          # Streamlit entry point and tab layout
+├── follow_session.py               # Optional terminal companion for Daily queue
 ├── requirements.txt                # Runtime dependency
 ├── requirements-dev.txt            # Runtime + pytest
 ├── pytest.ini
@@ -114,6 +115,7 @@ tiktok-mutuals/
     ├── test_rate_limiter.py
     ├── test_db.py
     ├── test_metrics.py
+    ├── test_follow_session.py
     └── test_app_smoke.py
 ```
 
@@ -223,6 +225,55 @@ The follow slot is counted when you press **Followed**, because that is the mome
 the app learns a follow occurred. Pressing **Followed** twice for the same account
 is rejected by the state transition guard; the second click cannot consume a slot
 or create a duplicate event.
+
+### Terminal follow session (optional)
+
+If you prefer the keyboard to clicking dashboard cards, `follow_session.py` runs
+the same queue in Terminal:
+
+```bash
+cd /Users/austintaylor/Downloads/tiktok-mutuals
+source .venv/bin/activate
+python follow_session.py --import-csv livestream_targets.csv
+```
+
+For each queued account it prints the handle and priority, opens the TikTok
+profile in your default browser, and waits for one of:
+
+| Key | Meaning |
+| --- | --- |
+| `f` | You followed manually — log it and consume a follow slot |
+| `s` | Skip this account |
+| `m` | Already mutual |
+| `o` | Reopen the profile |
+| `q` | End the session |
+
+The script uses the same SQLite database, settings, caps, cooldown, and state
+transitions as the dashboard. It counts down the cooldown before showing the next
+profile, so the next tab is not opened before a follow is safe. It does **not**
+log in to TikTok, scrape a profile, or click Follow — the follow itself remains a
+human action. Useful options:
+
+```bash
+# Stop after 5 successful follows
+python follow_session.py --limit 5
+
+# Import, then start
+python follow_session.py --import-csv livestream_targets.csv --limit 5
+
+# Print links instead of opening browser tabs
+python follow_session.py --no-open
+
+# Exit at a cooldown instead of waiting
+python follow_session.py --no-wait
+
+# Use a different database
+python follow_session.py --db /path/to/mutuals.db
+```
+
+You can run it while the Streamlit app is open; both use SQLite's WAL mode and
+short write transactions. Refresh the browser tab to see actions logged in
+Terminal.
 
 ---
 
